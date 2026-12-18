@@ -329,6 +329,32 @@ fn test_impact_relay_dispatch_preserves_model_and_uses_impact_relay_endpoint() -
 }
 
 #[test]
+fn test_cheaper_inference_dispatch_uses_own_key_and_strips_namespace() -> Result<()> {
+	let model = "cheaper_inference::gpt-5.4-mini";
+	let kind = AdapterKind::from_model(model)?;
+	assert_eq!(kind, AdapterKind::CheaperInference);
+	assert_eq!(kind.default_key_env_name(), Some("CHEAPER_INFERENCE_API_KEY"));
+	let target = ServiceTarget {
+		model: ModelIden::new(kind, model),
+		auth: AuthData::from_single("test-key"),
+		endpoint: AdapterDispatcher::default_endpoint(kind),
+	};
+	let request = AdapterDispatcher::to_web_request_data(
+		target,
+		ServiceType::Chat,
+		ChatRequest::from_user("hello"),
+		ChatOptionsSet::default(),
+	)?;
+	assert_eq!(request.url, "https://api.cheaperinference.com/v1/chat/completions");
+	assert_eq!(request.payload["model"], "gpt-5.4-mini");
+	assert!(request
+		.headers
+		.iter()
+		.any(|(name, value)| name.eq_ignore_ascii_case("authorization") && value == "Bearer test-key"));
+	Ok(())
+}
+
+#[test]
 fn test_atlara_dispatch_preserves_model_and_uses_atlara_endpoint() -> Result<()> {
 	let kind = AdapterKind::from_model("atlara::DeepSeek-V4.1-Flash")?;
 	assert_eq!(kind, AdapterKind::Atlara);

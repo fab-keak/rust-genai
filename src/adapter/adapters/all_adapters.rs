@@ -73,7 +73,7 @@ impl_pass_through_adapter!(
 	delegate: OpenAIAdapter,
 );
 
-// -- Aliyun
+// -- Aliyun/International
 pub struct QwenCloudAdapter;
 impl_pass_through_adapter!(
 	name: QwenCloudAdapter,
@@ -117,6 +117,7 @@ impl_pass_through_adapter!(
 	endpoint: "https://api.deepseek.com/v1/",
 	delegate: OpenAIAdapter,
 	managed_body_thinking: true,
+	default_max_tokens: 364000,
 );
 
 pub struct MistralAdapter;
@@ -357,6 +358,17 @@ impl_pass_through_adapter!(
 	kind: AdapterKind::Kunavo,
 	key_env: Some("KUNAVO_API_KEY"),
 	endpoint: "https://api.kunavo.com/v1/",
+	delegate: OpenAIAdapter,
+	unsupported: [embeddings],
+);
+
+// -- Hopscotch
+pub struct HopscotchAdapter;
+impl_pass_through_adapter!(
+	name: HopscotchAdapter,
+	kind: AdapterKind::Hopscotch,
+	key_env: Some("HOPSCOTCH_API_KEY"),
+	endpoint: "https://api.hopscotchlabs.ai/v1/",
 	delegate: OpenAIAdapter,
 	unsupported: [embeddings],
 );
